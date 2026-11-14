@@ -1701,6 +1701,7 @@
     let hoverTimeout;
     let previewEl;
     let prefetchPromise;
+    let previewDismissTimeout;
     
     document.addEventListener("mouseover", e => {
       const a = e.target.closest("a");
@@ -1712,28 +1713,52 @@
       }
       
       clearTimeout(hoverTimeout);
+      const myPrefetch = prefetchPromise;
       hoverTimeout = setTimeout(async () => {
-        if (previewEl) previewEl.remove();
-        previewEl = document.createElement("div");
-        previewEl.className = "link-preview";
-        previewEl.innerHTML = '<div class="link-preview-loading">Loading preview...</div>';
-        document.body.appendChild(previewEl);
-        
+        // The link may have been replaced by a re-render while streaming
+        // (no mouseout fires for a detached element) or the cursor left it.
+        if (!a.isConnected || !a.matches(":hover")) { hidePreview(); return; }
+        hidePreview();
+        const el = document.createElement("div");
+        previewEl = el;
+        el.className = "link-preview";
+        el.innerHTML = '<div class="link-preview-loading">Loading preview...</div>';
+        document.body.appendChild(el);
+
         const rect = a.getBoundingClientRect();
-        previewEl.style.left = rect.left + "px";
-        previewEl.style.top = (rect.bottom + 8) + "px";
-        
+        el.style.left = rect.left + "px";
+        el.style.top = (rect.bottom + 8) + "px";
+
+        // Auto-dismiss after 10 seconds
+        previewDismissTimeout = setTimeout(hidePreview, 10000);
+
         try {
-          const imageUrl = await prefetchPromise;
-          if (imageUrl && previewEl.parentNode) {
-            previewEl.innerHTML = `<img src="${imageUrl}" alt="Preview">`;
-          } else if (previewEl.parentNode) {
-            previewEl.remove();
+          const imageUrl = await myPrefetch;
+          if (previewEl !== el) return; // already dismissed or replaced
+          if (imageUrl) {
+            el.innerHTML = `<img src="${imageUrl}" alt="Preview">`;
+          } else {
+            hidePreview();
           }
         } catch {
-          if (previewEl.parentNode) previewEl.remove();
+          if (previewEl === el) hidePreview();
         }
       }, 2000);
+    });
+
+    function hidePreview() {
+      clearTimeout(previewDismissTimeout);
+      if (previewEl) {
+        previewEl.remove();
+        previewEl = null;
+      }
+    }
+
+    // Safety nets: dismiss on scroll, or when the pointer is no longer over a link
+    // (covers links removed from the DOM mid-stream).
+    document.addEventListener("scroll", hidePreview, true);
+    document.addEventListener("mousemove", e => {
+      if (previewEl && !e.target.closest?.("a")) hidePreview();
     });
     
     document.addEventListener("mouseout", e => {
@@ -1741,10 +1766,7 @@
       if (!a) return;
       clearTimeout(hoverTimeout);
       prefetchPromise = null;
-      if (previewEl) {
-        previewEl.remove();
-        previewEl = null;
-      }
+      hidePreview();
     });
 
     // right-click context menu on any image in the chat
