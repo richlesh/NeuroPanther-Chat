@@ -25,7 +25,7 @@ The central orchestrator. Responsibilities:
 - Electron app/window lifecycle (BrowserWindow creation, splash screen)
 - IPC handlers for all renderer↔main communication
 - All AI vendor API calls (OpenAI SDK, Anthropic SDK, Google GenAI SDK)
-- Settings read/write to `~/.neuropanther-chat-settings.json`
+- Settings read/write to `~/.config/glowingcat/neuropanther-chat-settings.json`
 - Native menus (application menu, context menus)
 - Tab drag-and-drop between windows
 - File dialog for image save
@@ -68,7 +68,7 @@ DeepSeek, Alibaba, Meta, and Google all use the OpenAI Node SDK with a custom `b
 Adding a new vendor requires only a `config.json` entry — no code changes needed for standard text chat vendors using OpenAI-compatible APIs.
 
 ### Single Settings File
-All user preferences (API keys per vendor, selected vendor/model) are stored in one JSON file at `~/.neuropanther-chat-settings.json`, read/written by the main process.
+All user preferences (API keys per vendor, selected vendor/model) are stored in one JSON file at `~/.config/glowingcat/neuropanther-chat-settings.json`, read/written by the main process.
 
 ### Renderer-Side State
 Each tab's state (conversation history, vendor, model, pending image) is managed entirely in the renderer's in-memory JS objects, keyed by tab ID.

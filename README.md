@@ -132,7 +132,7 @@ Right-click any image in the chat to:
 - Vendors with custom authentication (Amazon, Microsoft, IBM, Generic) have dedicated credential fields
 - A direct link to each vendor's API key page is shown for convenience
 - Configure Agent Mode working directory and Brave Search API key
-- Settings are saved to `~/.neuropanther-chat-settings.json`
+- Settings are saved to `~/.config/glowingcat/neuropanther-chat-settings.json`
 
 ### Vendor Configuration
 Vendors, models, and API key URLs are defined in `config.json`, making it easy to add new built-in vendors or models without changing any code.
@@ -142,7 +142,7 @@ You can also add your own vendors at runtime from the **vendor dropdown in Setti
 - **Add Generic (OpenAI)** — prompts for a name (letters and digits only) and creates a named vendor that connects to any OpenAI-compatible API. You supply an **Endpoint URL** and an optional **API Key**; models are fetched live from the endpoint. (A key is not required for keyless local servers such as Ollama.)
 - **Add Generic (YAML)** — prompts for a name and creates a named vendor driven by a YAML configuration file that describes the HTTP request/response format, headers, optional OAuth/IAM token exchange, and model listing. Click **Configure YAML…** to edit it.
 
-Each added vendor appears in the vendor list (sorted alphabetically) in both Settings and the main window, and stores its own credentials. YAML vendor configurations are stored one file per vendor at `~/.neuropanther-chat-config/<Name>.yml`.
+Each added vendor appears in the vendor list (sorted alphabetically) in both Settings and the main window, and stores its own credentials. YAML vendor configurations are stored one file per vendor at `~/.config/glowingcat/neuropanther-chat-config/<Name>.yml`.
 
 ### System Prompt
 The base system prompt is loaded from `resources/system_prompt.md` at startup. Edit this file to customize the AI's default behavior, supported output formats, and instructions across all vendors. The system prompt is automatically combined with agent and translation instructions as needed.

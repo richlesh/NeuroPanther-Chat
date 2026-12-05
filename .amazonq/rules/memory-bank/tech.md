@@ -53,7 +53,7 @@ npm run dist:all           # All platforms sequentially
 - `generate_neuropanther_chat_license_key.py` — standalone Python script for license key generation (no Python version pinned; standard library only assumed)
 
 ## Persisted Data
-- Settings file: `~/.neuropanther-chat-settings.json` (written by main process via `fs` module)
+- Settings file: `~/.config/glowingcat/neuropanther-chat-settings.json` (written by main process via `fs` module)
 - Structure: `{ vendor, model, apiKeys: { [vendorId]: string } }`
 
 ## Vendor API Endpoints

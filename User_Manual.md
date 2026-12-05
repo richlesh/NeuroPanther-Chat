@@ -128,10 +128,10 @@ The bottom input area contains:
 
 Open **Settings…** from the application menu to configure NeuroPanther Chat.
 
-Settings are saved in your home directory as:
+Settings are saved under `~/.config/glowingcat/` as:
 
 ```text
-~/.neuropanther-chat-settings.json
+~/.config/glowingcat/neuropanther-chat-settings.json
 ```
 
 The Settings window includes several sections.
@@ -236,10 +236,10 @@ For any LLM API — not just OpenAI-compatible ones — by defining the HTTP req
 6. Click **Save** in the YAML editor.
 7. Models should appear in the Model dropdown (if a `Models` section is configured).
 
-Each added vendor is sorted alphabetically into the vendor list in both Settings and the main window, and stores its own credentials. Vendor definitions are saved in `~/.neuropanther-chat-settings.json`; each YAML vendor's configuration is stored one file per vendor at:
+Each added vendor is sorted alphabetically into the vendor list in both Settings and the main window, and stores its own credentials. Vendor definitions are saved in `~/.config/glowingcat/neuropanther-chat-settings.json`; each YAML vendor's configuration is stored one file per vendor at:
 
 ```text
-~/.neuropanther-chat-config/<Name>.yml
+~/.config/glowingcat/neuropanther-chat-config/<Name>.yml
 ```
 
 #### YAML Configuration Sections
@@ -843,7 +843,7 @@ Try a different model, check your API key, or retry later.
 NeuroPanther Chat stores settings locally in:
 
 ```text
-~/.neuropanther-chat-settings.json
+~/.config/glowingcat/neuropanther-chat-settings.json
 ```
 
 This file can include API keys, the selected working directory, colors, and license information.

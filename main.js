@@ -10,6 +10,7 @@ const nodeCrypto = require("crypto");
 const { load, save, VENDORS } = require("./settings");
 const { expectedLicenseKey, isValidLicense } = require("./utilities.js");
 const genericVendorConfig = require("./generic-vendor-config");
+const configPaths = require("./config-paths");
 
 // ── Dynamic (user-added) generic vendors ──────────────────────────────────────
 // Users can add named OpenAI-compatible or YAML vendors via Settings. They are
@@ -49,11 +50,11 @@ function dynVendorName(v) {
 // ── Debug logging ─────────────────────────────────────────────────────────────
 // When "debug": true is set in resources/config.json, each LLM request writes the
 // system prompt, the prompt sent to the model, and the response to markdown files
-// in the user's home directory. Read fresh each call so toggling config.json takes
+// in ~/.config/glowingcat. Read fresh each call so toggling config.json takes
 // effect without a restart. All writes are best-effort and never break a request.
-const DEBUG_SYSTEM_PROMPT_PATH = path.join(require("os").homedir(), ".neuropanther-chat-ai-system-prompt.md");
-const DEBUG_PROMPT_PATH        = path.join(require("os").homedir(), ".neuropanther-chat-ai-prompt.md");
-const DEBUG_RESPONSE_PATH      = path.join(require("os").homedir(), ".neuropanther-chat-ai-response.md");
+const DEBUG_SYSTEM_PROMPT_PATH = configPaths.filePath("neuropanther-chat-ai-system-prompt.md");
+const DEBUG_PROMPT_PATH        = configPaths.filePath("neuropanther-chat-ai-prompt.md");
+const DEBUG_RESPONSE_PATH      = configPaths.filePath("neuropanther-chat-ai-response.md");
 
 function isDebugEnabled() {
   try {
@@ -197,7 +198,7 @@ function writeDebugPrompts(messages) {
   try {
     const systemMsg = messages.find(m => m.role === "system");
     const systemText = systemMsg ? debugStringifyContent(systemMsg.content) : "(no system prompt)";
-    fs.writeFileSync(DEBUG_SYSTEM_PROMPT_PATH, `# System Prompt\n\n${systemText}\n`, "utf8");
+    configPaths.writeFileSecure(DEBUG_SYSTEM_PROMPT_PATH, `# System Prompt\n\n${systemText}\n`, "utf8");
 
     const promptSections = messages
       .filter(m => m.role !== "system")
@@ -206,7 +207,7 @@ function writeDebugPrompts(messages) {
         if (m.tool_calls) body += (body ? "\n" : "") + m.tool_calls.map(tc => `[tool_call ${tc.function?.name}(${tc.function?.arguments})]`).join("\n");
         return `## ${m.role}\n\n${body}\n`;
       });
-    fs.writeFileSync(DEBUG_PROMPT_PATH, `# Prompt Sent to LLM\n\n${promptSections.join("\n")}`, "utf8");
+    configPaths.writeFileSecure(DEBUG_PROMPT_PATH, `# Prompt Sent to LLM\n\n${promptSections.join("\n")}`, "utf8");
   } catch {
     // best-effort — never break the request
   }
@@ -244,7 +245,7 @@ function writeDebugImagePrompt({ promptText, vendor, model, sourceImageBase64, s
       sections.push("(none — text-to-image generation)");
     }
     sections.push("");
-    fs.writeFileSync(DEBUG_PROMPT_PATH, sections.join("\n"), "utf8");
+    configPaths.writeFileSecure(DEBUG_PROMPT_PATH, sections.join("\n"), "utf8");
   } catch {
     // best-effort — never break the request
   }
@@ -255,7 +256,7 @@ function writeDebugResponse(text) {
   logToDebugConsole("response", "RESPONSE FROM LLM", typeof text === "string" ? text : String(text ?? ""));
   if (!isDebugEnabled()) return;
   try {
-    fs.writeFileSync(DEBUG_RESPONSE_PATH, `# LLM Response\n\n${typeof text === "string" ? text : String(text ?? "")}\n`, "utf8");
+    configPaths.writeFileSecure(DEBUG_RESPONSE_PATH, `# LLM Response\n\n${typeof text === "string" ? text : String(text ?? "")}\n`, "utf8");
   } catch {
     // best-effort
   }

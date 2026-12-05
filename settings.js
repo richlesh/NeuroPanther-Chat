@@ -1,15 +1,15 @@
 const fs = require("fs");
 const path = require("path");
-const os = require("os");
+const configPaths = require("./config-paths");
 
-const SETTINGS_PATH = path.join(os.homedir(), ".neuropanther-chat-settings.json");
+const SETTINGS_NAME = "neuropanther-chat-settings.json";
 const { vendors: VENDORS } = require("./resources/config.json");
 
 const DEFAULTS = { vendor: "openai", model: "gpt-4o-mini", apiKeys: {}, maxTurns: 20 };
 
 function load() {
   try {
-    const saved = JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8"));
+    const saved = JSON.parse(fs.readFileSync(configPaths.filePath(SETTINGS_NAME), "utf8"));
     if (saved.apiKey && !saved.apiKeys) {
       saved.apiKeys = { [saved.vendor]: saved.apiKey };
       delete saved.apiKey;
@@ -40,7 +40,7 @@ function load() {
 }
 
 function save(settings) {
-  fs.writeFileSync(SETTINGS_PATH, JSON.stringify(settings, null, 2), "utf8");
+  configPaths.writeFileSecure(configPaths.filePath(SETTINGS_NAME), JSON.stringify(settings, null, 2), "utf8");
 }
 
 module.exports = { load, save, VENDORS };

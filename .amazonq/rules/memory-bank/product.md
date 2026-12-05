@@ -35,7 +35,7 @@ NeuroPanther Chat is a cross-platform desktop chat application built with Electr
 
 ### Settings & Configuration
 - Per-vendor API key storage
-- Settings persisted to `~/.neuropanther-chat-settings.json`
+- Settings persisted to `~/.config/glowingcat/neuropanther-chat-settings.json`
 - Vendor/model selection via dropdowns
 - Direct links to each vendor's API key page
 

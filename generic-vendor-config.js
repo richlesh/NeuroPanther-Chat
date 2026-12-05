@@ -3,7 +3,7 @@
  * Port of PurplePlatypus GenericVendorConfig.java to Node.js.
  *
  * Each user-added YAML vendor stores its configuration at
- * ~/.neuropanther-chat-config/<Name>.yml and defines how to
+ * ~/.config/glowingcat/neuropanther-chat-config/<Name>.yml and defines how to
  * call a chat/prompt API and a models-listing API with configurable request
  * format, headers, and response parsing via JSONPath-like expressions.
  *
@@ -15,23 +15,26 @@
 const yaml = require("js-yaml");
 const fs = require("fs");
 const path = require("path");
-const os = require("os");
 const https = require("https");
 const http = require("http");
 const nodeCrypto = require("crypto");
 
-const CONFIG_FILENAME = ".neuropanther-chat-generic.yml";
-const CONFIG_PATH = path.join(os.homedir(), CONFIG_FILENAME);
+const configPaths = require("./config-paths");
+
+const CONFIG_FILENAME = "neuropanther-chat-generic.yml";
+const CONFIG_PATH = path.join(configPaths.configRoot(), CONFIG_FILENAME);
 
 // Directory holding per-vendor YAML configs for dynamically added YAML vendors.
 // Each dynamic YAML vendor stores its config at CONFIG_DIR/<Name>.yml
-const CONFIG_DIR = path.join(os.homedir(), ".neuropanther-chat-config");
+const CONFIG_DIR_NAME = "neuropanther-chat-config";
+const CONFIG_DIR = path.join(configPaths.configRoot(), CONFIG_DIR_NAME);
 
 /**
  * Resolve the on-disk YAML path for a dynamic YAML vendor name.
- * The file is stored at ~/.neuropanther-chat-config/<Name>.yml
+ * The file is stored at ~/.config/glowingcat/neuropanther-chat-config/<Name>.yml
  */
 function configPathForName(name) {
+  configPaths.dirPath(CONFIG_DIR_NAME); // migrate legacy dir on first use
   return path.join(CONFIG_DIR, `${name}.yml`);
 }
 
@@ -133,7 +136,7 @@ async function withConfig(configPath, fn) {
  * If configPath is provided, loads that file instead of the default singleton path.
  */
 function loadYamlString(configPath) {
-  const target = configPath || CONFIG_PATH;
+  const target = configPath || configPaths.filePath(CONFIG_FILENAME);
   if (fs.existsSync(target)) {
     try {
       return fs.readFileSync(target, "utf8");
@@ -149,10 +152,9 @@ function loadYamlString(configPath) {
  * If configPath is provided, writes that file instead of the default singleton path.
  */
 function saveYamlString(yamlStr, configPath) {
-  const target = configPath || CONFIG_PATH;
+  const target = configPath || configPaths.filePath(CONFIG_FILENAME);
   try {
-    fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.writeFileSync(target, yamlStr, "utf8");
+    configPaths.writeFileSecure(target, yamlStr, "utf8");
   } catch {
     // Silently fail — non-critical
   }
